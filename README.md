@@ -23,7 +23,8 @@ helper scripts that made it work and the measurements that prove it.
 | **4K open gate, 3840×2560, real extra field of view** | ✅ Works, up to **100M 4:2:2** |
 | **5.7K open gate, 5760×3840** | ✅ Records (up to **300M 4:2:2 10-bit** on a V60, short clips) — but it is an **upscale** of the ~4336×2438 video front-end, **not true 5K detail** |
 | **Which sensor window** | Use the **A6700 window** (`--a6700-window` / `W5`). The default `ogsq32` window is **rejected by this body's sensor** and produces a stretched 16:9, not real open gate |
-| **Recording** | Keep **SteadyShot/stabilization fixed** before recording — toggling it with the patch applied crashes the camera |
+| **Recording** | SteadyShot/stabilization **can be changed, no problem** — just don't *toggle it repeatedly* in one session, which can reboot the camera and clear the (RAM) patch. If it reboots, just re-apply |
+| **De-Squeeze Display** | The launchers also add this menu item, for **anamorphic lenses** — [what it is & how to use it](#de-squeeze-display-for-anamorphic-lenses) |
 
 ### Verified real, not stretched
 Frames pulled from two clips of the same locked-off scene (open gate vs normal 16:9), compared
@@ -63,7 +64,7 @@ Windows PC, a memory card, and a charged battery.
 - Double-click **[`windows/apply-opengate-4k.cmd`](windows/apply-opengate-4k.cmd)**. First run asks for the kit's `windows` folder path (once). Wait for **“All 5 steps passed.”**
 
 **5. Record**
-- Switch the dial to **MOVIE**, keep **XAVC HS 4K 24p** (up to 100M). **Do not touch SteadyShot/stabilization** while the patch is on. Record. The 3:2 clip is `3840×2560`.
+- Switch the dial to **MOVIE**, keep **XAVC HS 4K 24p** (up to 100M). Record. The 3:2 clip is `3840×2560`. You *can* adjust **SteadyShot/stabilization** — just avoid toggling it on/off repeatedly in one session, which can reboot the camera and clear the patch (then just re-apply).
 
 **6. Revert**
 - **Battery out ~10 seconds.** Everything is back to stock (it was only in RAM).
@@ -71,6 +72,32 @@ Windows PC, a memory card, and a charged battery.
 **If something goes wrong:** red screen / reboot while recording → just cold boot and try a lower
 bitrate; the patch is gone after any reboot, so re-run step 4. USB not detected → unplug/replug,
 or use a different (rear / USB 2.0) port. Full troubleshooting is in the sections below.
+
+---
+
+## De-Squeeze Display (for anamorphic lenses)
+
+**Both one-click launchers add this**, and it's one of the most useful extras — so here's what it
+is and how to use it.
+
+**What is it for?** If you shoot with an **anamorphic lens** (or adapter), the lens *squeezes* a
+wide image horizontally onto the sensor, so on the camera's screen everyone looks **tall and
+thin**. **De-Squeeze Display un-squeezes the picture on the screen in real time**, so you see the
+correct, natural-looking wide image **while filming** (the recorded file stays squeezed — you
+de-squeeze it the same way in your editor). It's a **monitoring aid**: it changes only the live
+view, not the recording.
+
+**How to use it**
+1. Apply the open gate with either launcher (both include it), or run the kit with `--dsq-menu`.
+2. On the camera, go to **Menu → (Brightness Setup page) → De-Squeeze Display**.
+3. Pick the ratio that matches your anamorphic lens: **1.33×, 1.5×, 1.6×, 1.7×** (for lenses
+   turned 90°, the `V` options) and **2:1, 2.25:1, 2.39:1, 2.55:1**. **3:2** is the normal
+   (non-anamorphic) open-gate view.
+4. The live view is now un-squeezed; frame your shot normally. In post, apply the same de-squeeze.
+
+**Notes:** it's RAM-only (gone after a cold boot) and marked *untested on the ZV-E10 II* by the
+kit authors — if the item doesn't appear in your menu, nothing else is affected and the open gate
+still works. No custom button is assigned in this version.
 
 ---
 

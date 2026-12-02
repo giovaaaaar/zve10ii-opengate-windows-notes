@@ -49,8 +49,9 @@ echo.
 echo.
 echo ============================================================
 echo  If it says "All 5 steps passed": done. Switch the camera to
-echo  MOVIE and record XAVC HS 4K 24p (up to 100M). SteadyShot
-echo  must stay fixed. De-Squeeze Display is under Brightness
-echo  Setup in the menu (for anamorphic). Revert: battery out ~10 s.
+echo  MOVIE and record XAVC HS 4K 24p (up to 100M). You can change
+echo  SteadyShot, just don't toggle it a lot (may reboot + clear it).
+echo  De-Squeeze Display (anamorphic) is under Brightness Setup.
+echo  Revert: battery out ~10 s.
 echo ============================================================
 pause
