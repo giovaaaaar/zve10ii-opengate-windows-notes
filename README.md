@@ -39,6 +39,41 @@ REAL wins decisively → the A6700 window gives **genuine extra sensor field of 
 
 ---
 
+## Quick start — step by step (Windows)
+
+**What you need:** a ZV-E10 II on **firmware 1.02**, a **USB-C data cable** (not charge-only), a
+Windows PC, a memory card, and a charged battery.
+
+**1. Download the two pieces**
+- This repo (the launchers + notes).
+- The open-gate kit: **https://github.com/ArcaneLantern/zve10ii-open-gate-test** (click *Code → Download ZIP*, unzip it).
+
+**2. Set up the kit (once)**
+- Open the kit's `windows` folder and double-click **`setup.cmd`** (installs Python + the needed packages). You need Python 3.10+ from python.org.
+
+**3. Install the USB drivers with [Zadig](https://zadig.akeo.ie) (once — this is the fiddly part)**
+- On the camera: **MENU → Setup → USB → USB Connection Mode → Mass Storage**. Connect it by USB.
+- Open Zadig as administrator → **Options → List All Devices**.
+- Pick the device **`ZV-E10M2` / USB ID `054C 0EE6`** → set the driver to **libusb-win32** → **Replace Driver**.
+- Now the service device: double-click **`scripts/hold_service.py`** from this repo (set `ZVE10II_KIT` first — see the script header) — it puts the camera in service mode and holds it. While it holds, in Zadig pick **`Sony USB Device` / USB ID `054C 0336`** → set the driver to **libusbK** → **Install Driver**.
+  > Two different drivers on purpose: `0EE6 → libusb-win32`, `0336 → libusbK`.
+
+**4. Apply the open gate (every time — one click)**
+- Cold boot the camera (battery out ~10 s), set **XAVC HS 4K 24p**, dial on **STILL**, USB in **Mass Storage**.
+- Double-click **[`windows/apply-opengate-4k.cmd`](windows/apply-opengate-4k.cmd)**. First run asks for the kit's `windows` folder path (once). Wait for **“All 5 steps passed.”**
+
+**5. Record**
+- Switch the dial to **MOVIE**, keep **XAVC HS 4K 24p** (up to 100M). **Do not touch SteadyShot/stabilization** while the patch is on. Record. The 3:2 clip is `3840×2560`.
+
+**6. Revert**
+- **Battery out ~10 seconds.** Everything is back to stock (it was only in RAM).
+
+**If something goes wrong:** red screen / reboot while recording → just cold boot and try a lower
+bitrate; the patch is gone after any reboot, so re-run step 4. USB not detected → unplug/replug,
+or use a different (rear / USB 2.0) port. Full troubleshooting is in the sections below.
+
+---
+
 ## The hard part: USB connection on Windows
 
 The kits are proven on macOS/Linux (native libusb). The **Windows path (Zadig + libusb) was the
