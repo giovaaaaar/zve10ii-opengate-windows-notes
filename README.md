@@ -119,8 +119,11 @@ long clips may drop; lower the bitrate or use a V90 for long takes.
 Instead of typing commands, double-click a ready-made launcher in
 [`windows/`](windows/):
 
-- [`windows/apply-opengate-4k.cmd`](windows/apply-opengate-4k.cmd) — applies the 4K open gate.
-- [`windows/apply-opengate-5.7k.cmd`](windows/apply-opengate-5.7k.cmd) — applies the 5.7K open gate.
+- [`windows/apply-opengate-4k.cmd`](windows/apply-opengate-4k.cmd) — applies the 4K open gate **+ De-Squeeze Display menu**.
+- [`windows/apply-opengate-5.7k.cmd`](windows/apply-opengate-5.7k.cmd) — applies the 5.7K open gate **+ De-Squeeze Display menu**.
+
+Both launchers use the A6700 window and also add the **De-Squeeze Display** menu item (for
+anamorphic lenses; appears under *Brightness Setup* in the camera menu). All RAM-only.
 
 On first run they ask once for the path to the ArcaneLantern kit's `windows` folder
 (download the kit and run its `setup.cmd` + Zadig drivers first), remember it, and from then on
