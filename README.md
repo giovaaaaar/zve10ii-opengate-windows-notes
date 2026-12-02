@@ -173,8 +173,15 @@ confirmation. RAM-only; revert with a cold boot.
   the video recording limit is **already unlocked** (13h01m) on this body. The **PAL/NTSC
   selector property (`0x01070148`) returns error 129 on read** — its backup subsystem isn't
   exposed the way the JP-body language kit expects, so **25p/50p is not a confirmed unlock here.**
-- **Not possible** (code the firmware doesn't ship, or hardware): improved histogram / waveform /
-  Cine EI / timecode, advanced AI subject AF (bird/insect), IBIS, EVF, fan, CFexpress.
+- **50p / 60p open gate — tested, does NOT work.** Applied with the Variad kit's `--path50`
+  (`python zve10ii_apply.py --go --firmware-shown 1.02 --hevc-only --path50`): all steps applied,
+  but on hardware the live view showed **green/multicolour lines and a black bottom band, and it
+  crashed on record or autofocus.** Root cause is **sensor readout speed** — the tall open-gate
+  window can't be read fast enough above 24p. **24p is the only usable open-gate frame rate** on
+  this body (same hardware wall as "real 5K").
+- **Not possible** (code the firmware doesn't ship, or hardware): higher open-gate frame rates
+  (50p/60p/120p), real 5K detail, improved histogram / waveform / Cine EI / timecode, advanced AI
+  subject AF (bird/insect), IBIS, EVF, fan, CFexpress.
 
 ---
 
