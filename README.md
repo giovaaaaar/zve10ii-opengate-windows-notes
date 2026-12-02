@@ -60,12 +60,14 @@ Windows PC, a memory card, and a charged battery.
   > Two different drivers on purpose: `0EE6 → libusb-win32`, `0336 → libusbK`.
 
 **4. Apply the open gate (every time — one click)**
-- Cold boot the camera (battery out ~10 s), set **XAVC HS 4K 24p**, dial on **STILL**, USB in **Mass Storage**.
-- Double-click **[`windows/apply-opengate-4k.cmd`](windows/apply-opengate-4k.cmd)**. First run asks for the kit's `windows` folder path (once). Wait for **“All 5 steps passed.”**
+- Cold boot the camera (battery out ~10 s), set **XAVC HS 4K 24p**, **dial on VIDEO**, USB in **Mass Storage**. (The cold boot can be in Photo or Video; what matters is **patching with the dial already on Video** — see the mode note below.)
+- Double-click **[`windows/apply-opengate-4k.cmd`](windows/apply-opengate-4k.cmd)**. First run asks for the kit's `windows` folder path (once). It opens a second **LOG** window; wait for **“steps passed.”**
 
-**5. Record**
-- Switch the dial to **MOVIE**, keep **XAVC HS 4K 24p** (up to 100M). Record. The 3:2 clip is `3840×2560`. You *can* adjust **SteadyShot/stabilization** — just avoid toggling it on/off repeatedly in one session, which can reboot the camera and clear the patch (then just re-apply).
-- **Focus works normally — both autofocus (AF) and manual focus (MF).** (Only the *AI bird/insect* subject models are missing; regular AF, tracking and face/eye AF are fine.)
+**5. Record — and don't change the dial mode**
+- Keep the dial on **VIDEO**, **XAVC HS 4K 24p** (up to 100M). Record. The 3:2 clip is `3840×2560`.
+- **Do NOT switch dial modes (Photo↔Video) after patching.** Switching re-initializes the video pipeline and disturbs the RAM patch → a black line appears at the bottom and recording crashes. **Patch in Video and stay in Video.** If you must switch (or the camera sleeps/reboots), just **re-apply** (one click).
+- You *can* adjust **SteadyShot/stabilization** — just avoid toggling it on/off repeatedly, which can reboot the camera and clear the patch.
+- **Focus works — autofocus (AF) and manual focus (MF) both operate normally** with the open gate. *Not yet fully verified:* whether sharpness is unchanged and whether every AF point works across the taller frame — but from testing so far it appears to work fine. (Only the *AI bird/insect* subject models are missing.)
 
 **6. Revert**
 - **Battery out ~10 seconds.** Everything is back to stock (it was only in RAM).
@@ -169,6 +171,14 @@ confirmation. RAM-only; revert with a cold boot.
   4:2:2 10-bit (5.7K) both record.
 - **5.7K is an upscale** (not more real detail than 4K). Real video readout ≈ 4K on this body;
   the full 26 MP sensor is photo-only.
+- **Dial mode matters:** patch with the **dial already on Video** (the cold boot itself can be in
+  Photo or Video). Switching dial modes (Photo↔Video) *after* patching re-initializes the pipeline
+  and disturbs the RAM patch → a **black line at the bottom + crash on record**. Patch in Video and
+  stay in Video; after any mode switch, sleep or reboot, **re-apply**. There is no way to make it
+  survive a mode switch (it's a RAM patch; a persistent fix would mean flashing — brick risk).
+- **Autofocus:** AF and MF both work with the open gate applied. *Not yet fully verified* whether
+  sharpness is identical and whether every AF point behaves correctly over the taller frame, but it
+  appears to work normally in testing.
 - **Backup properties** (read-only probe, [`scripts/probe_features.py`](scripts/probe_features.py)):
   the video recording limit is **already unlocked** (13h01m) on this body. The **PAL/NTSC
   selector property (`0x01070148`) returns error 129 on read** — its backup subsystem isn't
