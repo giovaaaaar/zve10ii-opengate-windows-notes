@@ -80,6 +80,18 @@ long clips may drop; lower the bitrate or use a V90 for long takes.
 
 **Revert:** cold boot (battery out ~10 s).
 
+### One-click (Windows)
+Instead of typing commands, double-click a ready-made launcher in
+[`windows/`](windows/):
+
+- [`windows/apply-opengate-4k.cmd`](windows/apply-opengate-4k.cmd) — applies the 4K open gate.
+- [`windows/apply-opengate-5.7k.cmd`](windows/apply-opengate-5.7k.cmd) — applies the 5.7K open gate.
+
+On first run they ask once for the path to the ArcaneLantern kit's `windows` folder
+(download the kit and run its `setup.cmd` + Zadig drivers first), remember it, and from then on
+apply the open gate with a double-click. They auto-answer the kit's `1.02` / `YES` prompts after a
+confirmation. RAM-only; revert with a cold boot.
+
 ---
 
 ## Findings on this body

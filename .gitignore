@@ -1,6 +1,8 @@
 __pycache__/
 *.pyc
 .venv/
+# per-user path saved by the windows one-click .cmd files
+kit-path.txt
 # never commit camera dumps, Sony firmware, or private data
 camera_private/
 *.DAT
