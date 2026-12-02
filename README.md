@@ -65,6 +65,7 @@ Windows PC, a memory card, and a charged battery.
 
 **5. Record**
 - Switch the dial to **MOVIE**, keep **XAVC HS 4K 24p** (up to 100M). Record. The 3:2 clip is `3840×2560`. You *can* adjust **SteadyShot/stabilization** — just avoid toggling it on/off repeatedly in one session, which can reboot the camera and clear the patch (then just re-apply).
+- **Focus works normally — both autofocus (AF) and manual focus (MF).** (Only the *AI bird/insect* subject models are missing; regular AF, tracking and face/eye AF are fine.)
 
 **6. Revert**
 - **Battery out ~10 seconds.** Everything is back to stock (it was only in RAM).
