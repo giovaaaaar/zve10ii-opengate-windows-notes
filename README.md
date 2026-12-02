@@ -177,3 +177,13 @@ links; it does not copy their code.**
 
 The scripts and documentation in this repo are MIT (see [LICENSE](LICENSE)). The upstream kits
 have their own licenses (ArcaneLantern is GPL-3.0) — go to their repos for their code.
+
+---
+
+## Keywords
+
+Sony ZV-E10 II open gate · ZV-E10M2 / ILCE-ZVE10M2 open gate hack · ZVE10II 3:2 full-sensor
+video · open gate 3840×2560 · 5.7K open gate 5760×3840 · Sony APS-C open gate · firmware 1.02
+mod · BIONZ XR open gate · open gate on **Windows** · Zadig + libusb / libusbK Sony service mode ·
+Sony-PMCA-RE · NTSC body 25p/50p question · A6700 open gate window · real vs stretched open gate ·
+XAVC HS 4K 24p · Sony vlogging camera hack · mirrorless filmmaking · ArcaneLantern ZV-E10 II kit.
