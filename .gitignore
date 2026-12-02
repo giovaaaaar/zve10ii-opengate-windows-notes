@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+# never commit camera dumps, Sony firmware, or private data
+camera_private/
+*.DAT
+*.bin
