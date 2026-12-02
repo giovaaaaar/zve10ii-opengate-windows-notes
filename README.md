@@ -4,6 +4,10 @@ Getting the **Sony ZV-E10 II (ILCE-ZVE10M2), firmware 1.02** open-gate RAM patch
 run on **Windows**, on an **NTSC body**, with a **verified real open-gate result** — plus the
 helper scripts that made it work and the measurements that prove it.
 
+![16:9 vs open gate — same scale: the open-gate 3:2 frame shows genuinely more field of view, not a stretch](examples/fov_comparison.png)
+
+*Left: normal 16:9. Right: open gate (A6700 window), same scale — genuinely more field of view, not stretched.*
+
 > **This is a documentation + tooling repo, not a kit.** The actual open-gate patch is
 > [ArcaneLantern's kit](https://github.com/ArcaneLantern/zve10ii-open-gate-test) (and the
 > others credited below). Nothing from those kits and **no Sony firmware** is redistributed
