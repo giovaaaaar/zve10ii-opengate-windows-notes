@@ -224,7 +224,7 @@ NTSC body. All RAM-only, guard intact.
 | Patch | Result |
 |---|---|
 | **`nr-off`** (video Noise Reduction off) | ✅ **Works.** A/B (nr-off vs stock, ISO 6400→max) shows raw sensor grain + chroma noise instead of the smoothed NR look. Trade-off: more detail/post-denoise control, but heavy noise at high ISO. |
-| **`brightmag`** (focus magnifier in Bright Monitoring) | ⏳ Not tested. |
+| **`brightmag`** (focus magnifier in Bright Monitoring) | ➖ **Not needed.** The Focus Magnifier already works during Bright Monitoring on the stock ZV-E10 II (either order, no patch). Apply reports `NOTHING TO DO` — the target bytes already match stock, so the patch is a no-op here (the restriction exists on other bodies, not this one). |
 
 `cardspeed400` raises the *cap*; the 5.7K clip still records at 300 Mbps.
 
