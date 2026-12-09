@@ -98,6 +98,43 @@ $btnDrv.FlatStyle = 'Flat'; $btnDrv.FlatAppearance.BorderSize = 0
 $btnDrv.Location = New-Object System.Drawing.Point(380,7); $btnDrv.Size = New-Object System.Drawing.Size(155,32)
 $pnlDrv.Controls.Add($btnDrv)
 
+# ---------- Estado USB (reader) ----------
+$grpSt = New-Object System.Windows.Forms.GroupBox
+$grpSt.Text = 'Estado USB'; $grpSt.ForeColor = $cText; $grpSt.Font = $fHead
+$grpSt.Location = New-Object System.Drawing.Point(20,76)
+$grpSt.Size = New-Object System.Drawing.Size(545,104)
+$grpSt.BackColor = $cPanel
+$form.Controls.Add($grpSt)
+
+$lblMsc = New-Object System.Windows.Forms.Label
+$lblMsc.Font = $fBody; $lblMsc.ForeColor = $cMuted; $lblMsc.AutoSize = $true
+$lblMsc.Location = New-Object System.Drawing.Point(16,26); $lblMsc.Text = 'Camara (MSC): ...'
+$grpSt.Controls.Add($lblMsc)
+
+$lblSvc = New-Object System.Windows.Forms.Label
+$lblSvc.Font = $fBody; $lblSvc.ForeColor = $cMuted; $lblSvc.AutoSize = $true
+$lblSvc.Location = New-Object System.Drawing.Point(16,50); $lblSvc.Text = 'Modo servicio: ...'
+$grpSt.Controls.Add($lblSvc)
+
+$lblVerd = New-Object System.Windows.Forms.Label
+$lblVerd.Font = $fBody; $lblVerd.ForeColor = $cText; $lblVerd.AutoSize = $false
+$lblVerd.Location = New-Object System.Drawing.Point(16,74); $lblVerd.Size = New-Object System.Drawing.Size(400,22); $lblVerd.Text = '...'
+$grpSt.Controls.Add($lblVerd)
+
+$btnRefresh = New-Object System.Windows.Forms.Button
+$btnRefresh.Text = 'Actualizar'; $btnRefresh.Font = $fBody
+$btnRefresh.BackColor = $cPanel; $btnRefresh.ForeColor = $cText
+$btnRefresh.FlatStyle = 'Flat'; $btnRefresh.FlatAppearance.BorderColor = $cMuted
+$btnRefresh.Location = New-Object System.Drawing.Point(430,24); $btnRefresh.Size = New-Object System.Drawing.Size(100,34)
+$grpSt.Controls.Add($btnRefresh)
+
+$btnHelpSt = New-Object System.Windows.Forms.Button
+$btnHelpSt.Text = '?'; $btnHelpSt.Font = $fHead
+$btnHelpSt.BackColor = $cPanel; $btnHelpSt.ForeColor = $cAccent
+$btnHelpSt.FlatStyle = 'Flat'; $btnHelpSt.FlatAppearance.BorderColor = $cMuted
+$btnHelpSt.Location = New-Object System.Drawing.Point(506,64); $btnHelpSt.Size = New-Object System.Drawing.Size(28,26)
+$grpSt.Controls.Add($btnHelpSt)
+
 # ---------- Open Gate group ----------
 $grpOG = New-Object System.Windows.Forms.GroupBox
 $grpOG.Text = 'Open Gate (3:2)'; $grpOG.ForeColor = $cText; $grpOG.Font = $fHead
@@ -105,6 +142,13 @@ $grpOG.Location = New-Object System.Drawing.Point(20,80)
 $grpOG.Size = New-Object System.Drawing.Size(545,150)
 $grpOG.BackColor = $cPanel
 $form.Controls.Add($grpOG)
+
+$btnHelpOG = New-Object System.Windows.Forms.Button
+$btnHelpOG.Text = '?'; $btnHelpOG.Font = $fHead
+$btnHelpOG.BackColor = $cPanel; $btnHelpOG.ForeColor = $cAccent
+$btnHelpOG.FlatStyle = 'Flat'; $btnHelpOG.FlatAppearance.BorderColor = $cMuted
+$btnHelpOG.Location = New-Object System.Drawing.Point(506,0); $btnHelpOG.Size = New-Object System.Drawing.Size(28,22)
+$grpOG.Controls.Add($btnHelpOG)
 
 $rbNone = New-Object System.Windows.Forms.RadioButton
 $rbNone.Text = 'Ninguno (dejar como esta)'; $rbNone.Font = $fBody; $rbNone.ForeColor = $cText
@@ -133,6 +177,13 @@ $grpEx.Location = New-Object System.Drawing.Point(20,242)
 $grpEx.Size = New-Object System.Drawing.Size(545,110)
 $grpEx.BackColor = $cPanel
 $form.Controls.Add($grpEx)
+
+$btnHelpEx = New-Object System.Windows.Forms.Button
+$btnHelpEx.Text = '?'; $btnHelpEx.Font = $fHead
+$btnHelpEx.BackColor = $cPanel; $btnHelpEx.ForeColor = $cAccent
+$btnHelpEx.FlatStyle = 'Flat'; $btnHelpEx.FlatAppearance.BorderColor = $cMuted
+$btnHelpEx.Location = New-Object System.Drawing.Point(506,0); $btnHelpEx.Size = New-Object System.Drawing.Size(28,22)
+$grpEx.Controls.Add($btnHelpEx)
 
 $cbCard = New-Object System.Windows.Forms.CheckBox
 $cbCard.Text = 'Card-speed 400  -  quita el limite de duracion en 5.7K'; $cbCard.Font = $fBody; $cbCard.ForeColor = $cText
@@ -331,15 +382,89 @@ function Do-Layout([bool]$drv) {
     $off = 0; if ($drv) { $off = 52 }
     $pnlDrv.Visible = $drv
     $pnlDrv.Location    = New-Object System.Drawing.Point(20,78)
-    $grpOG.Location     = New-Object System.Drawing.Point(20,(80+$off))
-    $grpEx.Location     = New-Object System.Drawing.Point(20,(242+$off))
-    $lblStatus.Location = New-Object System.Drawing.Point(22,(364+$off))
-    $log.Location       = New-Object System.Drawing.Point(20,(388+$off))
-    $btnApply.Location  = New-Object System.Drawing.Point(20,(612+$off))
-    $btnKits.Location   = New-Object System.Drawing.Point(390,(612+$off))
-    $lblFoot.Location   = New-Object System.Drawing.Point(22,(666+$off))
-    $form.ClientSize    = New-Object System.Drawing.Size(584,(694+$off))
+    $grpSt.Location     = New-Object System.Drawing.Point(20,(76+$off))
+    $grpOG.Location     = New-Object System.Drawing.Point(20,(188+$off))
+    $grpEx.Location     = New-Object System.Drawing.Point(20,(346+$off))
+    $lblStatus.Location = New-Object System.Drawing.Point(22,(462+$off))
+    $log.Location       = New-Object System.Drawing.Point(20,(484+$off))
+    $log.Size           = New-Object System.Drawing.Size(545,140)
+    $btnApply.Location  = New-Object System.Drawing.Point(20,(636+$off))
+    $btnKits.Location   = New-Object System.Drawing.Point(390,(636+$off))
+    $lblFoot.Location   = New-Object System.Drawing.Point(22,(690+$off))
+    $form.ClientSize    = New-Object System.Drawing.Size(584,(718+$off))
 }
+function Show-Help([string]$title, [string]$body) {
+    $h = New-Object System.Windows.Forms.Form
+    $h.Text = $title; $h.Size = New-Object System.Drawing.Size(560,380)
+    $h.StartPosition = 'CenterParent'; $h.BackColor = $cBg; $h.ForeColor = $cText; $h.TopMost = $true
+    $tb = New-Object System.Windows.Forms.TextBox
+    $tb.Multiline = $true; $tb.ReadOnly = $true; $tb.ScrollBars = 'Vertical'; $tb.BorderStyle = 'None'
+    $tb.Font = $fBody; $tb.BackColor = $cBg; $tb.ForeColor = $cText
+    $tb.Location = New-Object System.Drawing.Point(16,14); $tb.Size = New-Object System.Drawing.Size(520,280); $tb.Text = $body
+    $h.Controls.Add($tb)
+    $ok = New-Object System.Windows.Forms.Button; $ok.Text = 'Cerrar'; $ok.DialogResult = 'OK'
+    $ok.BackColor = $cAccent; $ok.ForeColor = [System.Drawing.Color]::Black; $ok.FlatStyle = 'Flat'
+    $ok.Location = New-Object System.Drawing.Point(410,302); $ok.Size = New-Object System.Drawing.Size(126,34)
+    $h.Controls.Add($ok); $h.AcceptButton = $ok
+    [void]$h.ShowDialog()
+}
+$HelpEstado = @"
+Aqui ves si la camara esta lista para recibir los parches:
+
+- Camara (MSC 0EE6): debe estar CONECTADA con driver libusb-win32.
+  Pon el dial en VIDEO y el USB en Almacenamiento masivo (MSC).
+
+- Modo servicio (0336): el kit cambia la camara a este modo durante
+  el proceso; su driver es libusbK. Puede decir "no visto aun" hasta
+  que lo configures una vez con Zadig (boton Configurar drivers).
+
+Pulsa "Actualizar" despues de conectar o cambiar algo.
+Si falta un driver, usa "Configurar drivers".
+Recuerda: antes de conectar, arranque en frio (bateria ~10 s).
+"@
+$HelpOG = @"
+Open Gate graba usando todo el sensor en formato 3:2.
+
+- 4K Open Gate: 3:2 REAL del sensor (3840x2560). Recomendado.
+- 5.7K Open Gate: la imagen se REESCALA (no es 5.7K nativo).
+
+Son excluyentes (uno u otro). Para cambiar de 4K a 5.7K, o volver a
+Ninguno, apaga en frio (bateria ~10 s) antes de aplicar de nuevo.
+
+Graba siempre con el dial en VIDEO.
+"+ De-Squeeze" agrega el menu para lentes anamorficos (se activa al
+elegir un Open Gate).
+"@
+$HelpEx = @"
+Extras (se combinan con Open Gate o entre si):
+
+- Card-speed 400: sube el tope de bitrate de la tarjeta. Quita el
+  limite de ~12 s al grabar 5.7K. Usa tambien Proxy OFF en la camara.
+
+- NR Off: desactiva la reduccion de ruido (grano/ruido crudo, mas
+  detalle). Se ve mejor a ISO baja/media o reduciendo ruido en edicion.
+"@
+function Read-UsbStatus {
+    $msc = Get-PnpDevice -InstanceId 'USB\VID_054C&PID_0EE6*' -ErrorAction SilentlyContinue | Select-Object -First 1
+    $mscOk = ($msc -and $msc.Status -eq 'OK')
+    $mscDrv = Test-DriverService '0EE6' 'libusb0'
+    $svc = Get-PnpDevice -InstanceId 'USB\VID_054C&PID_0336*' -ErrorAction SilentlyContinue | Select-Object -First 1
+    $svcPresent = ($svc -and $svc.Status -eq 'OK')
+    $svcDrv = Test-DriverService '0336' 'libusbK'
+    $lblMsc.Text = 'Camara (MSC 0EE6): ' + $(if($mscOk){'Conectada'}else{'No detectada'}) + '   |   driver: ' + $(if($mscDrv){'libusb-win32 OK'}elseif($msc){'otro (falta)'}else{'-'})
+    $lblMsc.ForeColor = $(if($mscOk -and $mscDrv){$cAccent}elseif($mscOk){$cWarn}else{$cMuted})
+    $lblSvc.Text = 'Modo servicio (0336): ' + $(if($svcPresent){'Detectado ahora'}elseif($svc){'configurado'}else{'no visto aun'}) + '   |   driver: ' + $(if($svcDrv){'libusbK OK'}elseif($svc){'otro (falta)'}else{'-'})
+    $lblSvc.ForeColor = $(if($svcDrv){$cAccent}elseif($svc){$cWarn}else{$cMuted})
+    if (-not $mscOk) { $lblVerd.Text = 'Conecta la camara (dial VIDEO, USB=MSC) y pulsa Actualizar.'; $lblVerd.ForeColor = $cWarn }
+    elseif (-not $mscDrv) { $lblVerd.Text = 'Falta el driver del modo MSC: pulsa "Configurar drivers".'; $lblVerd.ForeColor = $cWarn }
+    elseif ($svc -and -not $svcDrv) { $lblVerd.Text = 'Falta el driver del modo servicio (libusbK): "Configurar drivers".'; $lblVerd.ForeColor = $cWarn }
+    else { $lblVerd.Text = 'Todo listo para aplicar.'; $lblVerd.ForeColor = $cAccent }
+    [System.Windows.Forms.Application]::DoEvents()
+}
+$btnRefresh.Add_Click({ Read-UsbStatus })
+$btnHelpSt.Add_Click({ Show-Help 'Estado USB' $HelpEstado })
+$btnHelpOG.Add_Click({ Show-Help 'Open Gate' $HelpOG })
+$btnHelpEx.Add_Click({ Show-Help 'Extras' $HelpEx })
 function Show-DriverHelp {
     $h = New-Object System.Windows.Forms.Form
     $h.Text = 'Configurar drivers con Zadig'; $h.Size = New-Object System.Drawing.Size(560,360)
@@ -397,9 +522,11 @@ $btnDrv.Add_Click({
         Append-Log 'Drivers marcados como configurados.' $cAccent
         Do-Layout $false
     }
+    Read-UsbStatus
 })
 
 Refresh-Availability
 Sync-Dsq
 Do-Layout (Is-DriversConfigured)
+Read-UsbStatus
 [void]$form.ShowDialog()
