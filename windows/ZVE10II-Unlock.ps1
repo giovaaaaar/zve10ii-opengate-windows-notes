@@ -10,6 +10,8 @@ Add-Type -AssemblyName System.Drawing
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $ConfigPath = Join-Path $ScriptDir 'zve10ii-unlock-kits.txt'   # one kit "windows" folder per line
 $RelApply = 'tools\camera_tests\CT6_memory_read_check\zve10m2_apply.py'
+$ZadigUrl = 'https://github.com/pbatard/libwdi/releases/download/v1.5.1/zadig-2.9.exe'
+$DrvFlag  = Join-Path $ScriptDir 'zve10ii-unlock-drivers.txt'  # created once drivers are set up
 
 function Get-ApplyPath([string]$kitWin) { Join-Path $kitWin $RelApply }
 function Test-Kit([string]$kitWin) { Test-Path (Get-ApplyPath $kitWin) }
@@ -78,6 +80,23 @@ $sub.Text = 'Solo RAM - reversible apagando en frio (bateria ~10 s)'
 $sub.ForeColor = $cMuted; $sub.AutoSize = $true
 $sub.Location = New-Object System.Drawing.Point(22,48)
 $form.Controls.Add($sub)
+
+# ---------- Driver banner (shown only if drivers not configured) ----------
+$pnlDrv = New-Object System.Windows.Forms.Panel
+$pnlDrv.Size = New-Object System.Drawing.Size(545,46)
+$pnlDrv.BackColor = [System.Drawing.Color]::FromArgb(58,46,30)
+$form.Controls.Add($pnlDrv)
+$lblDrv = New-Object System.Windows.Forms.Label
+$lblDrv.Text = 'Drivers USB sin configurar (necesario para conectar)'
+$lblDrv.ForeColor = $cWarn; $lblDrv.Font = $fBody; $lblDrv.AutoSize = $true
+$lblDrv.Location = New-Object System.Drawing.Point(12,13)
+$pnlDrv.Controls.Add($lblDrv)
+$btnDrv = New-Object System.Windows.Forms.Button
+$btnDrv.Text = 'Configurar drivers'; $btnDrv.Font = $fBody
+$btnDrv.BackColor = $cWarn; $btnDrv.ForeColor = [System.Drawing.Color]::Black
+$btnDrv.FlatStyle = 'Flat'; $btnDrv.FlatAppearance.BorderSize = 0
+$btnDrv.Location = New-Object System.Drawing.Point(380,7); $btnDrv.Size = New-Object System.Drawing.Size(155,32)
+$pnlDrv.Controls.Add($btnDrv)
 
 # ---------- Open Gate group ----------
 $grpOG = New-Object System.Windows.Forms.GroupBox
@@ -296,6 +315,91 @@ $btnApply.Add_Click({
     $btnApply.Enabled = $true; $btnKits.Enabled = $true
 })
 
+# ---------- drivers ----------
+function Test-DriverService([string]$pidHex, [string]$svc) {
+    $d = Get-PnpDevice -InstanceId ("USB\VID_054C&PID_$pidHex*") -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $d) { return $false }
+    $p = Get-PnpDeviceProperty -InstanceId $d.InstanceId -KeyName 'DEVPKEY_Device_Service' -ErrorAction SilentlyContinue
+    return ($p -and $p.Data -eq $svc)
+}
+function Is-DriversConfigured {
+    if (Test-Path $DrvFlag) { return $true }
+    if (Test-DriverService '0EE6' 'libusb0') { Set-Content -Path $DrvFlag -Value 'OK' -Encoding ASCII; return $true }
+    return $false
+}
+function Do-Layout([bool]$drv) {
+    $off = 0; if ($drv) { $off = 52 }
+    $pnlDrv.Visible = $drv
+    $pnlDrv.Location    = New-Object System.Drawing.Point(20,78)
+    $grpOG.Location     = New-Object System.Drawing.Point(20,(80+$off))
+    $grpEx.Location     = New-Object System.Drawing.Point(20,(242+$off))
+    $lblStatus.Location = New-Object System.Drawing.Point(22,(364+$off))
+    $log.Location       = New-Object System.Drawing.Point(20,(388+$off))
+    $btnApply.Location  = New-Object System.Drawing.Point(20,(612+$off))
+    $btnKits.Location   = New-Object System.Drawing.Point(390,(612+$off))
+    $lblFoot.Location   = New-Object System.Drawing.Point(22,(666+$off))
+    $form.ClientSize    = New-Object System.Drawing.Size(584,(694+$off))
+}
+function Show-DriverHelp {
+    $h = New-Object System.Windows.Forms.Form
+    $h.Text = 'Configurar drivers con Zadig'; $h.Size = New-Object System.Drawing.Size(560,360)
+    $h.StartPosition = 'CenterParent'; $h.BackColor = $cBg; $h.ForeColor = $cText; $h.TopMost = $true
+    $t = New-Object System.Windows.Forms.Label; $t.AutoSize = $false
+    $t.Size = New-Object System.Drawing.Size(520,250); $t.Location = New-Object System.Drawing.Point(16,14); $t.Font = $fBody
+    $t.Text = @"
+Zadig ya esta abierto (como administrador).
+
+1) Menu  Options  ->  List All Devices  (ya viene activado).
+2) En el desplegable superior elige el dispositivo de la camara
+   y asigna el driver con las flechas, luego pulsa Install/Replace:
+
+      054C:0EE6   ->   libusb-win32     (modo Almacenamiento masivo / MSC)
+      054C:0336   ->   libusbK          (modo servicio; aparece durante el proceso)
+
+   Son DOS drivers distintos. El 0336 solo aparece cuando la camara
+   pasa a modo servicio; si no lo ves aun, deja Zadig abierto.
+
+3) Cuando ambos esten asignados, vuelve aqui y pulsa 'Ya termine'.
+"@
+    $h.Controls.Add($t)
+    $done = New-Object System.Windows.Forms.Button; $done.Text = 'Ya termine'; $done.DialogResult = 'OK'
+    $done.BackColor = $cAccent; $done.ForeColor = [System.Drawing.Color]::Black; $done.FlatStyle = 'Flat'
+    $done.Location = New-Object System.Drawing.Point(330,275); $done.Size = New-Object System.Drawing.Size(200,40)
+    $h.Controls.Add($done); $h.AcceptButton = $done
+    $cancel = New-Object System.Windows.Forms.Button; $cancel.Text = 'Mas tarde'; $cancel.DialogResult = 'Cancel'
+    $cancel.BackColor = $cPanel; $cancel.ForeColor = $cText; $cancel.FlatStyle = 'Flat'
+    $cancel.Location = New-Object System.Drawing.Point(210,275); $cancel.Size = New-Object System.Drawing.Size(110,40)
+    $h.Controls.Add($cancel)
+    return ($h.ShowDialog() -eq 'OK')
+}
+$btnDrv.Add_Click({
+    $tools = Join-Path $ScriptDir 'tools'
+    if (-not (Test-Path $tools)) { New-Item -ItemType Directory -Path $tools | Out-Null }
+    $zadig = Join-Path $tools 'zadig.exe'
+    if (-not (Test-Path $zadig)) {
+        Set-Status 'Descargando Zadig...' $cWarn; Append-Log 'Descargando Zadig (oficial, 5 MB)...'
+        try {
+            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+            Invoke-WebRequest -Uri $ZadigUrl -OutFile $zadig -UseBasicParsing
+            Append-Log 'Zadig descargado.' $cAccent
+        } catch {
+            Append-Log "  [ERROR] no se pudo descargar Zadig: $($_.Exception.Message)" $cWarn
+            [System.Windows.Forms.MessageBox]::Show("No se pudo descargar Zadig.`nInstalalo manual o con:  winget install -e --id akeo.ie.Zadig")
+            Set-Status 'Fallo la descarga de Zadig.' $cWarn; return
+        }
+    }
+    "[general]`r`nadvanced_mode = true`r`n[device]`r`nlist_all = true" | Set-Content -Path (Join-Path $tools 'zadig.ini') -Encoding ASCII
+    try { Start-Process -FilePath $zadig -WorkingDirectory $tools -Verb RunAs | Out-Null }
+    catch { Append-Log "  [ERROR] no se pudo abrir Zadig: $($_.Exception.Message)" $cWarn; return }
+    Set-Status 'Sigue las instrucciones de Zadig...' $cWarn
+    if (Show-DriverHelp) {
+        Set-Content -Path $DrvFlag -Value 'OK' -Encoding ASCII
+        Append-Log 'Drivers marcados como configurados.' $cAccent
+        Do-Layout $false
+    }
+})
+
 Refresh-Availability
 Sync-Dsq
+Do-Layout (Is-DriversConfigured)
 [void]$form.ShowDialog()
