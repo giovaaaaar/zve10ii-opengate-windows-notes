@@ -175,6 +175,12 @@ confirmation. RAM-only; revert with a cold boot.
   4:2:2 10-bit (5.7K) both record.
 - **5.7K is an upscale** (not more real detail than 4K). Real video readout ≈ 4K on this body;
   the full 26 MP sensor is photo-only.
+- **In-camera playback of open-gate clips FREEZES the camera** (power switch and dial stop
+  responding; a **battery pull** is the only recovery). Do not play open-gate clips on the camera —
+  check them on a computer. (No playback fix exists in this kit yet.)
+- **5.7K clip-length / Proxy:** by default the 5.7K (300 Mbps) stopped after ~12 s on a V60. Turning
+  **Proxy recording OFF** plus the community `cardspeed400` patch (below) let a V60 record a clean
+  **51-second** 5.7K clip. Proxy ON makes 5.7K fail.
 - **Dial mode matters:** patch with the **dial already on Video** (the cold boot itself can be in
   Photo or Video). Switching dial modes (Photo↔Video) *after* patching re-initializes the pipeline
   and disturbs the RAM patch → a **black line at the bottom + crash on record**. Patch in Video and
@@ -196,6 +202,21 @@ confirmation. RAM-only; revert with a cold boot.
 - **Not possible** (code the firmware doesn't ship, or hardware): higher open-gate frame rates
   (50p/60p/120p), real 5K detail, improved histogram / waveform / Cine EI / timecode, advanced AI
   subject AF (bird/insect), IBIS, EVF, fan, CFexpress.
+
+---
+
+## Community PR tests (Wave 1 / ArcaneLantern PR #12) — on real hardware
+
+PR #12 ("Wave 1 bundle", offline-emulated) was tested on this NTSC body. Results:
+
+| Patch | Result |
+|---|---|
+| **`cardspeed400`** (raise card cap to ≤400 Mbps) | ✅ **Works.** With it + Proxy OFF, 5.7K (300M, 4:2:2 10-bit) recorded a clean **51 s** clip on a V60 (was ~12 s). Applies clean (`c36` READY, `c37` DONE). |
+| **`xml3x2`** (3:2 NRT XML sidecar) | ❌ Applies (`X19` DONE) but **no effect** — the clip's XML still says `HEVC_3840_2160…` while the file is 3840×2560. |
+| **`battpct`** (3rd-party battery %) | ➖ N/A here (a Tilta battery already reports % normally). |
+| **`ddxbase`** (dead/hot-pixel fix) | ⏳ Not verified (no visible stuck pixels to test against). |
+
+All RAM-only, guard intact. `cardspeed400` raises the *cap*; the 5.7K clip still records at 300 Mbps.
 
 ---
 
