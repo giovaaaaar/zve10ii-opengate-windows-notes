@@ -4,6 +4,7 @@ __pycache__/
 # per-user path saved by the windows one-click .cmd files
 kit-path.txt
 community-kit-path.txt
+zve10ii-unlock-kits.txt
 # never commit camera dumps, Sony firmware, or private data
 camera_private/
 *.DAT

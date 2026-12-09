@@ -44,6 +44,18 @@ REAL wins decisively → the A6700 window gives **genuine extra sensor field of 
 
 ---
 
+## Easy GUI app (all patches in one window)
+
+Prefer clicking over the command line? Double-click **[`windows/ZVE10II-Unlock.cmd`](windows/ZVE10II-Unlock.cmd)**
+to open a small window (PowerShell/WinForms — nothing to install on Windows). Pick your **Open Gate**
+mode (None / 4K real / 5.7K upscaled — mutually exclusive), tick the **extras** you want
+(Card-speed 400, NR Off, and De-Squeeze with Open Gate), and press **APLICAR**. It auto-detects the
+kits you have as sibling `kit-*` folders and routes each patch to the right one; options whose kit is
+missing are greyed out. Everything is RAM-only — revert with a cold boot (battery out ~10 s).
+Kit paths are remembered in `zve10ii-unlock-kits.txt` (editable via *Rutas de kits…*).
+
+The step-by-step below (and the per-patch `.cmd` launchers) still work if you prefer them.
+
 ## Quick start — step by step (Windows)
 
 **What you need:** a ZV-E10 II on **firmware 1.02**, a **USB-C data cable** (not charge-only), a
