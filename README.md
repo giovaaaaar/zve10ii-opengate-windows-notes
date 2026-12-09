@@ -205,9 +205,12 @@ confirmation. RAM-only; revert with a cold boot.
 
 ---
 
-## Community PR tests (Wave 1 / ArcaneLantern PR #12) — on real hardware
+## Community PR tests (ArcaneLantern PR #12 / #13) — on real hardware
 
-PR #12 ("Wave 1 bundle", offline-emulated) was tested on this NTSC body. Results:
+These are **unmerged community PRs** (by Maximapple, "offline-emulated"), tested here on a real
+NTSC body. All RAM-only, guard intact.
+
+**Wave 1 (PR #12):**
 
 | Patch | Result |
 |---|---|
@@ -216,7 +219,25 @@ PR #12 ("Wave 1 bundle", offline-emulated) was tested on this NTSC body. Results
 | **`battpct`** (3rd-party battery %) | ➖ N/A here (a Tilta battery already reports % normally). |
 | **`ddxbase`** (dead/hot-pixel fix) | ⏳ Not verified (no visible stuck pixels to test against). |
 
-All RAM-only, guard intact. `cardspeed400` raises the *cap*; the 5.7K clip still records at 300 Mbps.
+**Wave 2 (PR #13):**
+
+| Patch | Result |
+|---|---|
+| **`nr-off`** (video Noise Reduction off) | ✅ **Works.** A/B (nr-off vs stock, ISO 6400→max) shows raw sensor grain + chroma noise instead of the smoothed NR look. Trade-off: more detail/post-denoise control, but heavy noise at high ISO. |
+| **`brightmag`** (focus magnifier in Bright Monitoring) | ⏳ Not tested. |
+
+`cardspeed400` raises the *cap*; the 5.7K clip still records at 300 Mbps.
+
+### Using the community extras
+These subcommands live in the PR branches, **not** in the main kit. To use them:
+
+1. Get the branch of the ArcaneLantern kit: `git fetch origin pull/12/head:wave1 && git checkout wave1`
+   (or `pull/13/head:wave2` for `nr-off`), then run its `windows\setup.cmd`.
+2. Double-click [`windows/apply-cardspeed400.cmd`](windows/apply-cardspeed400.cmd) or
+   [`windows/apply-nr-off.cmd`](windows/apply-nr-off.cmd) from this repo. On first run they ask once
+   for that branch-kit's `windows` folder path (saved separately from the open-gate launchers).
+
+These are experimental community patches — RAM-only, revert with a cold boot.
 
 ---
 
