@@ -44,17 +44,45 @@ REAL wins decisively → the A6700 window gives **genuine extra sensor field of 
 
 ---
 
-## Easy GUI app (all patches in one window)
+## Easy app — one window, no command line (recommended)
 
-Prefer clicking over the command line? Double-click **[`windows/ZVE10II-Unlock.cmd`](windows/ZVE10II-Unlock.cmd)**
-to open a small window (PowerShell/WinForms — nothing to install on Windows). Pick your **Open Gate**
-mode (None / 4K real / 5.7K upscaled — mutually exclusive), tick the **extras** you want
-(Card-speed 400, NR Off, and De-Squeeze with Open Gate), and press **APLICAR**. It auto-detects the
-kits you have as sibling `kit-*` folders and routes each patch to the right one; options whose kit is
-missing are greyed out. Everything is RAM-only — revert with a cold boot (battery out ~10 s).
-Kit paths are remembered in `zve10ii-unlock-kits.txt` (editable via *Rutas de kits…*).
+**The simplest way to do all of this.** Double-click **[`windows/ZVE10II-Unlock.exe`](windows/ZVE10II-Unlock.exe)** —
+a normal Windows program (no console window, nothing scary). One window: tick what you want, press one
+button. Everything is **RAM-only**, so a cold boot (battery out ~10 s) always returns the camera to stock.
 
-The step-by-step below (and the per-patch `.cmd` launchers) still work if you prefer them.
+![The ZV-E10 II Unlock app — one window with USB status, options and a step-by-step guide](docs/gui.png)
+
+It's built for someone who only uses the camera in a basic way:
+- **One click to apply** everything you tick (4K Open Gate, extras, De-Squeeze…) in a single USB session —
+  it even handles stacking several patches together without a cold boot in between.
+- **Live USB status** with a *Refresh* button that turns **green** when the camera is ready.
+- **Built-in driver setup** — it downloads and opens Zadig for you the first time and explains each step.
+- **Step-by-step guide** always visible on the right, plus **?** help bubbles that appear on hover.
+- **Progress bar** and a **PATCH COMPLETE** badge when it finishes.
+- **English / Español** switch at the top right (it remembers your choice).
+
+> On first launch Windows SmartScreen may say *"Windows protected your PC"*. Click **More info → Run anyway**.
+> It's just because the `.exe` is unsigned.
+
+### What you do — complete steps
+1. **Cold boot:** turn the camera off, take the **battery out ~10 seconds**, put it back. (Gives a clean start.)
+2. **Set USB once** so the camera never asks and won't cause errors while applying:
+   on the camera **MENU → suitcase (Setup) → USB → USB Connection → Mass Storage (MSC)**.
+   Then put the **top dial on VIDEO** and plug the USB cable into the PC.
+3. **First time on this PC only:** press **Set up drivers** and follow Zadig (it changes a *PC* driver, not
+   the camera, and is reversible).
+4. Press **Refresh** — both USB-status lines should turn **green**.
+5. **Choose how to record:** tick **4K Open Gate** (recommended). Anamorphic lens? also tick **De-Squeeze**.
+   Add any **Extras** you want (Card-speed 400, NR Off).
+6. Press the big **APPLY**. Watch the text at the bottom: when it asks, **unplug and plug the USB cable
+   back in** — do **not** turn the camera off at that moment.
+7. When the bar fills and says **PATCH COMPLETE**, you're done. Use the camera on **VIDEO** as usual.
+
+**To revert:** cold boot (battery out ~10 s). Nothing permanent is written — it's all RAM.
+
+The app auto-detects the kits you have as sibling `kit-*` folders and routes each patch to the right one;
+options whose kit is missing are greyed out. (A PowerShell version, `ZVE10II-Unlock.ps1`, and the per-patch
+`.cmd` launchers are also included if you prefer them. The manual command-line recipe is further below.)
 
 ## Quick start — step by step (Windows)
 
