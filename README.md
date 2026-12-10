@@ -29,6 +29,7 @@ helper scripts that made it work and the measurements that prove it.
 | **Which sensor window** | Use the **A6700 window** (`--a6700-window` / `W5`). The default `ogsq32` window is **rejected by this body's sensor** and produces a stretched 16:9, not real open gate |
 | **Recording** | SteadyShot/stabilization **can be changed, no problem** — just don't *toggle it repeatedly* in one session, which can reboot the camera and clear the (RAM) patch. If it reboots, just re-apply |
 | **De-Squeeze Display** | The launchers also add this menu item, for **anamorphic lenses** — [what it is & how to use it](#de-squeeze-display-for-anamorphic-lenses) |
+| **HDMI 3:2 output to an external monitor** | ✅ Works (Wave 3 `--hdmi32 --hdmi32-pro`) — monitor shows the full open gate in 3:2 automatically. **Connect the monitor after applying.** Bonus: with the monitor connected the open gate **survives dial Photo↔Video switches** without the usual crash |
 
 ### Verified real, not stretched
 Frames pulled from two clips of the same locked-off scene (open gate vs normal 16:9), compared
@@ -72,8 +73,9 @@ It's built for someone who only uses the camera in a basic way:
 3. **First time on this PC only:** press **Set up drivers** and follow Zadig (it changes a *PC* driver, not
    the camera, and is reversible).
 4. Press **Refresh** — both USB-status lines should turn **green**.
-5. **Choose how to record:** tick **4K Open Gate** (recommended). Anamorphic lens? also tick **De-Squeeze**.
-   Add any **Extras** you want (Card-speed 400, NR Off).
+5. **Choose how to record:** tick **4K Open Gate** (recommended). Using an **external HDMI monitor**?
+   also tick **HDMI 3:2 monitor** (sends the full open gate over HDMI; **connect the monitor *after* applying**).
+   Anamorphic lens? also tick **De-Squeeze**. Add any **Extras** you want (Card-speed 400, NR Off).
 6. Press the big **APPLY**. Watch the text at the bottom: when it asks, **unplug and plug the USB cable
    back in** — do **not** turn the camera off at that moment.
 7. When the bar fills and says **PATCH COMPLETE**, you're done. Use the camera on **VIDEO** as usual.
@@ -215,17 +217,28 @@ confirmation. RAM-only; revert with a cold boot.
   4:2:2 10-bit (5.7K) both record.
 - **5.7K is an upscale** (not more real detail than 4K). Real video readout ≈ 4K on this body;
   the full 26 MP sensor is photo-only.
-- **In-camera playback of open-gate clips FREEZES the camera** (power switch and dial stop
-  responding; a **battery pull** is the only recovery). Do not play open-gate clips on the camera —
-  check them on a computer. (No playback fix exists in this kit yet.)
+- **In-camera playback (refined on this body):** **4K open gate (3840×2560) clips play back fine
+  in-camera** — no freeze. It is only **5.7K open gate (5760×3840)** that can freeze the camera on
+  in-camera playback (power switch and dial stop responding; a **battery pull** is the only recovery).
+  With a clean (unpatched) camera the 3:2 clips also play fine. So on this body a playback fix would
+  only be needed for 5.7K, not 4K. (No playback fix exists in this kit yet.)
 - **5.7K clip-length / Proxy:** by default the 5.7K (300 Mbps) stopped after ~12 s on a V60. Turning
-  **Proxy recording OFF** plus the community `cardspeed400` patch (below) let a V60 record a clean
-  **51-second** 5.7K clip. Proxy ON makes 5.7K fail.
+  **Proxy recording OFF** plus a card-speed patch fixes it. With `cardspeed400` a V60 recorded a clean
+  **51 s** clip (manual stop) and with the Wave 3 **`cardspeed_off`** (fully uncapped) a clean
+  **11.5 min** clip (manual stop, ~40 °C body). *Note:* both clips were stopped by hand, so the true
+  duration cap of either patch was never actually hit — only that 5.7K is stable for long clips with
+  Proxy OFF + a card-speed patch. Proxy ON makes 5.7K fail.
 - **Dial mode matters:** patch with the **dial already on Video** (the cold boot itself can be in
   Photo or Video). Switching dial modes (Photo↔Video) *after* patching re-initializes the pipeline
   and disturbs the RAM patch → a **black line at the bottom + crash on record**. Patch in Video and
-  stay in Video; after any mode switch, sleep or reboot, **re-apply**. There is no way to make it
-  survive a mode switch (it's a RAM patch; a persistent fix would mean flashing — brick risk).
+  stay in Video; after any mode switch, sleep or reboot, **re-apply**.
+- **Mode-switch workaround found (new):** applying the Wave 3 **`--hdmi32 --hdmi32-pro`** patches
+  **and keeping an external HDMI monitor connected** (set to clean video output) lets the open gate
+  **survive drive-mode switches (Photo↔Video↔S&Q) + AF + record** with no corruption/crash on this
+  body. Isolation showed: `keep-records` had no effect, `no-vdseq-panic` made it *worse* (hard freeze),
+  a connected monitor **alone** only delayed the crash, but **hdmi32 + hdmi32-pro + monitor** was
+  reliable. This strongly suggests the `CAM_VD_SEQUENCE` fault is tied to the **display/HDMI output
+  pipeline** teardown on the mode switch. (Still RAM-only; a persistent fix would mean flashing — brick risk.)
 - **Autofocus:** AF and MF both work with the open gate applied. *Not yet fully verified* whether
   sharpness is identical and whether every AF point behaves correctly over the taller frame, but it
   appears to work normally in testing.
@@ -267,6 +280,20 @@ NTSC body. All RAM-only, guard intact.
 | **`brightmag`** (focus magnifier in Bright Monitoring) | ➖ **Not needed.** The Focus Magnifier already works during Bright Monitoring on the stock ZV-E10 II (either order, no patch). Apply reports `NOTHING TO DO` — the target bytes already match stock, so the patch is a no-op here (the restriction exists on other bodies, not this one). |
 
 `cardspeed400` raises the *cap*; the 5.7K clip still records at 300 Mbps.
+
+**Wave 3 (branch `feat/wave3-video-zve10ii`, not yet a PR):**
+
+| Patch | Result |
+|---|---|
+| **`cardspeed`** (`cardspeed_off`, fully uncapped card speed) | ✅ **Works.** 5.7K recorded 11.5 min clean (manual stop). Conflicts with Wave 1 `cardspeed400` — cold boot first. (Duration-cap difference vs `cardspeed400` not actually measured — both runs were manual stops.) |
+| **`--hdmi32`** (clean 3:2 pillarboxed HDMI) | ✅ **Works.** HDMI output auto-signals 3:2 and an external monitor shows it in 3:2 automatically. **Connect the monitor *after* applying** — connect it before and the HDMI handshake stays 16:9 and the open gate won't display. |
+| **`--hdmi32-pro`** (Cinema OSD over the 3:2 HDMI) | ✅ **Works** with `--hdmi32`; also gives the **mode-switch workaround** above when a monitor is connected. |
+| **`--hbr`** (200/300 Mbps for 4K Long-GOP) | ❌ **No effect on this body.** XAVC HS 4K 24p (the open-gate format) stays 100M max; XAVC S 4K 24p stays 100M. The 200M/280M entries that show at 60p/120p and in XAVC S-I 4K are stock, not added by hbr. Same pattern as `xml3x2`. |
+| **`desqueeze-af`** (AF/tracking box bounds with de-squeeze) | ⏳ Not tested (needs an anamorphic lens). |
+
+Also tested from the main kit and **not effective** against the mode-switch crash: **`keep-records`**
+(no effect) and **`no-vdseq-panic`** (made it *worse* — hard freeze needing a battery pull). The only
+thing that reliably prevents that crash here is **`--hdmi32 --hdmi32-pro` + a connected HDMI monitor**.
 
 ### Using the community extras
 These subcommands live in the PR branches, **not** in the main kit. To use them:

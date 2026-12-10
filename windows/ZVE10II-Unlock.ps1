@@ -39,13 +39,15 @@ function Load-Kits {
     return ,@($kits)
 }
 
-function Find-KitFor([string]$step, [array]$kits, [string]$needFlag='') {
+function Find-KitFor([string]$step, [array]$kits, [string[]]$needFlags=@()) {
     foreach ($k in $kits) {
         $ap = Get-ApplyPath $k
         if (Select-String -Path $ap -Pattern ('"' + [regex]::Escape($step) + '"\s*:') -Quiet) {
-            if ($needFlag -eq '' -or (Select-String -Path $ap -Pattern ([regex]::Escape($needFlag)) -Quiet)) {
-                return $k
+            $okFlags = $true
+            foreach ($f in $needFlags) {
+                if ($f -ne '' -and -not (Select-String -Path $ap -Pattern ([regex]::Escape($f)) -Quiet)) { $okFlags = $false; break }
             }
+            if ($okFlags) { return $k }
         }
     }
     return $null
@@ -73,6 +75,7 @@ $S = @{
   og_57='5.7K Open Gate  -  reescalado (no es nativo)'
   dsq='+ Menu De-Squeeze (solo si usas lente anamorfico)'
   dsq_info='En la camara se activa en: MENU > maleta (Config) > Visor/Monitor > "Visualiz. desque."' + $nl + 'Sirve para ver bien la imagen con lentes anamorficos. Des-estira 2:1, 2.25:1, 2.39:1, 2.55:1 y vertical 1.33x/1.5x/1.6x/1.7x (video y fotos).'
+  hdmi='+ Monitor HDMI 3:2 (saca el open gate completo por HDMI)'
   ex_group='Extras opcionales (puedes marcar varios)'
   card='Card-speed 400  -  quita el corte de ~12 s al grabar en 5.7K'
   nr='NR Off  -  sin reduccion de ruido (grano/ruido crudo, mas detalle)'
@@ -160,7 +163,12 @@ Solo puedes elegir uno. Para cambiar de uno a otro, o volver a
 "dejar como esta", primero apaga en frio (bateria ~10 s).
 
 Graba siempre con el dial en VIDEO.
-De-Squeeze (abajo) solo sirve si grabas con lentes anamorficos.
+De-Squeeze solo sirve si grabas con lentes anamorficos.
+
+Monitor HDMI 3:2: saca el open gate completo por HDMI y el monitor
+lo detecta en 3:2 automaticamente. IMPORTANTE: conecta el monitor
+DESPUES de aplicar. Ademas, con el monitor conectado el open gate
+aguanta los cambios de modo (Foto/Video) sin corromperse.
 '@
   help_ex=@'
 Extras. Se pueden combinar con Open Gate y entre si.
@@ -233,6 +241,7 @@ Zadig ya esta abierto (como administrador).
   no_kit_og='No se encontro un kit para Open Gate.'
   plan_pre='Plan: '
   note57='Nota: 5.7K sin Card-speed 400 puede cortar el clip a ~12 s.'
+  hdmi_note='HDMI 3:2: conecta el monitor DESPUES de aplicar (si no, no se vera el open gate).'
   cam_wait='Esperando camara (USB = MSC)...'
   cam_notdet='[ERROR] Camara no detectada. Saca bateria ~10 s, dial VIDEO, USB = MSC.'
   cam_notdet_st='Camara no detectada.'
@@ -252,6 +261,7 @@ Zadig ya esta abierto (como administrador).
   lbl_og4k='Open Gate 4K (3:2 real)'
   lbl_og57='Open Gate 5.7K (reescalado)'
   lbl_dsq=' + De-Squeeze'
+  lbl_hdmi=' + HDMI 3:2'
   lbl_card='Card-speed 400'
   lbl_nr='NR Off'
   zadig_dl='Descargando Zadig (oficial, 5 MB)...'
@@ -274,6 +284,7 @@ Zadig ya esta abierto (como administrador).
   og_57='5.7K Open Gate  -  rescaled (not native)'
   dsq='+ De-Squeeze menu (only if you use an anamorphic lens)'
   dsq_info='On the camera it lives in: MENU > suitcase (Setup) > Finder/Monitor > "De-Squeeze Disp."' + $nl + 'It helps you frame anamorphic footage. De-squeeze 2:1, 2.25:1, 2.39:1, 2.55:1 and vertical 1.33x/1.5x/1.6x/1.7x (video and stills).'
+  hdmi='+ HDMI 3:2 monitor (full open gate over HDMI)'
   ex_group='Optional extras (you can tick several)'
   card='Card-speed 400  -  removes the ~12 s cut when recording 5.7K'
   nr='NR Off  -  no noise reduction (raw grain/noise, more detail)'
@@ -361,7 +372,12 @@ You can only pick one. To switch between them, or go back to
 "leave as it is", first do a cold boot (battery out ~10 s).
 
 Always record with the dial on VIDEO.
-De-Squeeze (below) only matters if you record with anamorphic lenses.
+De-Squeeze only matters if you record with anamorphic lenses.
+
+HDMI 3:2 monitor: sends the full open gate over HDMI and the monitor
+shows 3:2 automatically. IMPORTANT: connect the monitor AFTER you
+apply. Also, with the monitor connected the open gate survives
+drive-mode switches (Photo/Video) without corrupting.
 '@
   help_ex=@'
 Extras. They combine with Open Gate and with each other.
@@ -433,6 +449,7 @@ Zadig is already open (as administrator).
   no_kit_og='No kit found for Open Gate.'
   plan_pre='Plan: '
   note57='Note: 5.7K without Card-speed 400 may cut the clip at ~12 s.'
+  hdmi_note='HDMI 3:2: connect the monitor AFTER applying (otherwise the open gate will not show).'
   cam_wait='Waiting for camera (USB = MSC)...'
   cam_notdet='[ERROR] Camera not detected. Battery out ~10 s, dial VIDEO, USB = MSC.'
   cam_notdet_st='Camera not detected.'
@@ -452,6 +469,7 @@ Zadig is already open (as administrator).
   lbl_og4k='Open Gate 4K (true 3:2)'
   lbl_og57='Open Gate 5.7K (rescaled)'
   lbl_dsq=' + De-Squeeze'
+  lbl_hdmi=' + HDMI 3:2'
   lbl_card='Card-speed 400'
   lbl_nr='NR Off'
   zadig_dl='Downloading Zadig (official, 5 MB)...'
@@ -568,7 +586,7 @@ $grpSt.Controls.Add($btnHelpSt)
 $grpOG = New-Object System.Windows.Forms.GroupBox
 $grpOG.ForeColor = $cText; $grpOG.Font = $fHead
 $grpOG.Location = New-Object System.Drawing.Point(20,188)
-$grpOG.Size = New-Object System.Drawing.Size(545,182)
+$grpOG.Size = New-Object System.Drawing.Size(545,206)
 $grpOG.BackColor = $cPanel
 $form.Controls.Add($grpOG)
 
@@ -594,14 +612,19 @@ $rb57.Font = $fBody; $rb57.ForeColor = $cText
 $rb57.Location = New-Object System.Drawing.Point(18,80); $rb57.AutoSize = $true
 $grpOG.Controls.Add($rb57)
 
+$cbHdmi = New-Object System.Windows.Forms.CheckBox
+$cbHdmi.Font = $fBody; $cbHdmi.ForeColor = $cMuted
+$cbHdmi.Location = New-Object System.Drawing.Point(36,106); $cbHdmi.AutoSize = $true; $cbHdmi.Enabled = $false
+$grpOG.Controls.Add($cbHdmi)
+
 $cbDsq = New-Object System.Windows.Forms.CheckBox
 $cbDsq.Font = $fBody; $cbDsq.ForeColor = $cMuted
-$cbDsq.Location = New-Object System.Drawing.Point(36,110); $cbDsq.AutoSize = $true; $cbDsq.Enabled = $false
+$cbDsq.Location = New-Object System.Drawing.Point(36,132); $cbDsq.AutoSize = $true; $cbDsq.Enabled = $false
 $grpOG.Controls.Add($cbDsq)
 
 $lblDsqInfo = New-Object System.Windows.Forms.Label
 $lblDsqInfo.Font = $fSmall; $lblDsqInfo.ForeColor = $cMuted
-$lblDsqInfo.AutoSize = $false; $lblDsqInfo.Location = New-Object System.Drawing.Point(54,134)
+$lblDsqInfo.AutoSize = $false; $lblDsqInfo.Location = New-Object System.Drawing.Point(54,158)
 $lblDsqInfo.Size = New-Object System.Drawing.Size(485,44)
 $grpOG.Controls.Add($lblDsqInfo)
 
@@ -771,6 +794,7 @@ function Refresh-Availability {
     $kOG  = Find-KitFor 'apply'  $script:Kits
     $kOG57= Find-KitFor 'apply57' $script:Kits
     $kDsq = Find-KitFor 'apply'  $script:Kits '--dsq-menu'
+    $kHdmi= Find-KitFor 'apply'  $script:Kits '--hdmi32'
     $kCard= Find-KitFor 'cardspeed400' $script:Kits
     $kNr  = Find-KitFor 'nr-off' $script:Kits
     $rb4k.Enabled = [bool]$kOG;   if (-not $kOG)   { $rb4k.ForeColor = $cMuted } else { $rb4k.ForeColor = $cText }
@@ -778,15 +802,20 @@ function Refresh-Availability {
     $cbCard.Enabled = [bool]$kCard; if (-not $kCard){ $cbCard.ForeColor = $cMuted } else { $cbCard.ForeColor = $cText }
     $cbNr.Enabled = [bool]$kNr;   if (-not $kNr)   { $cbNr.ForeColor = $cMuted } else { $cbNr.ForeColor = $cText }
     $script:KitDsqOK = [bool]$kDsq
+    $script:KitHdmiOK = [bool]$kHdmi
     if ($script:Kits.Count -gt 0) { Set-Status ((T 'kits_found') + $script:Kits.Count) $cMuted }
     else { Set-Status (T 'no_kits') $cWarn }
 }
 
 function Sync-Dsq {
-    $on = ($rb4k.Checked -or $rb57.Checked) -and $script:KitDsqOK
+    $og = ($rb4k.Checked -or $rb57.Checked)
+    $on = $og -and $script:KitDsqOK
     $cbDsq.Enabled = $on
     if (-not $on) { $cbDsq.Checked = $false; $cbDsq.ForeColor = $cMuted; $lblDsqInfo.ForeColor = $cMuted }
     else { $cbDsq.ForeColor = $cText; $lblDsqInfo.ForeColor = $cText }
+    $onH = $og -and $script:KitHdmiOK
+    $cbHdmi.Enabled = $onH
+    if (-not $onH) { $cbHdmi.Checked = $false; $cbHdmi.ForeColor = $cMuted } else { $cbHdmi.ForeColor = $cText }
 }
 $rbNone.Add_CheckedChanged({ Sync-Dsq }); $rb4k.Add_CheckedChanged({ Sync-Dsq }); $rb57.Add_CheckedChanged({ Sync-Dsq })
 
@@ -819,10 +848,14 @@ $btnApply.Add_Click({
     elseif ($rb57.Checked) { $ogSel = @{ step='apply57'; args=@('apply57','--a6700-window'); label=(T 'lbl_og57') } }
 
     if ($ogSel) {
-        $kit = Find-KitFor $ogSel.step $script:Kits ($(if ($cbDsq.Checked) {'--dsq-menu'} else {''}))
+        $needFlags = @()
+        if ($cbDsq.Checked)  { $needFlags += '--dsq-menu' }
+        if ($cbHdmi.Checked) { $needFlags += '--hdmi32' }
+        $kit = Find-KitFor $ogSel.step $script:Kits $needFlags
         if (-not $kit) { [System.Windows.Forms.MessageBox]::Show((T 'no_kit_og')); return }
         $args = @($ogSel.args)
-        if ($cbDsq.Checked) { $args += '--dsq-menu'; $ogSel.label += (T 'lbl_dsq') }
+        if ($cbDsq.Checked)  { $args += '--dsq-menu'; $ogSel.label += (T 'lbl_dsq') }
+        if ($cbHdmi.Checked) { $args += '--hdmi32'; $args += '--hdmi32-pro'; $ogSel.label += (T 'lbl_hdmi') }
         $plan += @{ kit=$kit; args=$args; label=$ogSel.label }
     }
     if ($cbCard.Checked) {
@@ -841,6 +874,7 @@ $btnApply.Add_Click({
     $lblDone.Text = ''; $pb.Style = 'Continuous'; $pb.Value = 0
     Append-Log ((T 'plan_pre') + (($plan | ForEach-Object { $_.label }) -join '  |  '))
     if ($rb57.Checked -and -not $cbCard.Checked) { Append-Log (T 'note57') $cWarn }
+    if ($cbHdmi.Checked) { Append-Log (T 'hdmi_note') $cWarn }
 
     if (-not (Wait-Camera 40)) {
         Append-Log (T 'cam_notdet') $cWarn
@@ -898,19 +932,19 @@ function Do-Layout([bool]$drv) {
     $pnlDrv.Location    = New-Object System.Drawing.Point(20,78)
     $grpSt.Location     = New-Object System.Drawing.Point(20,(76+$off))
     $grpOG.Location     = New-Object System.Drawing.Point(20,(188+$off))
-    $grpEx.Location     = New-Object System.Drawing.Point(20,(378+$off))
-    $lblStatus.Location = New-Object System.Drawing.Point(22,(494+$off))
-    $lblDone.Location   = New-Object System.Drawing.Point(360,(494+$off))
-    $log.Location       = New-Object System.Drawing.Point(20,(516+$off))
+    $grpEx.Location     = New-Object System.Drawing.Point(20,(402+$off))
+    $lblStatus.Location = New-Object System.Drawing.Point(22,(518+$off))
+    $lblDone.Location   = New-Object System.Drawing.Point(360,(518+$off))
+    $log.Location       = New-Object System.Drawing.Point(20,(540+$off))
     $log.Size           = New-Object System.Drawing.Size(545,118)
-    $pb.Location        = New-Object System.Drawing.Point(20,(642+$off))
+    $pb.Location        = New-Object System.Drawing.Point(20,(666+$off))
     $pb.Size            = New-Object System.Drawing.Size(545,16)
-    $btnApply.Location  = New-Object System.Drawing.Point(20,(666+$off))
+    $btnApply.Location  = New-Object System.Drawing.Point(20,(690+$off))
     $btnApply.Size      = New-Object System.Drawing.Size(545,48)
-    $lblFoot.Location   = New-Object System.Drawing.Point(22,(720+$off))
+    $lblFoot.Location   = New-Object System.Drawing.Point(22,(744+$off))
     $grpSteps.Location  = New-Object System.Drawing.Point(585,76)
-    $grpSteps.Size      = New-Object System.Drawing.Size(300,(668+$off))
-    $form.ClientSize    = New-Object System.Drawing.Size(900,(748+$off))
+    $grpSteps.Size      = New-Object System.Drawing.Size(300,(692+$off))
+    $form.ClientSize    = New-Object System.Drawing.Size(900,(772+$off))
 }
 function Show-Msg([string]$title, [string]$body, [string]$goText, [string]$noText) {
     # A simple themed dialog. If $noText is '', only a single button is shown.
@@ -1004,7 +1038,7 @@ function Set-Language([string]$lang) {
     $lblDrv.Text = (T 'drv_banner'); $btnDrv.Text = (T 'drv_btn')
     $grpSt.Text = (T 'st_group'); $btnRefresh.Text = (T 'refresh')
     $grpOG.Text = (T 'og_group'); $rbNone.Text = (T 'og_none'); $rb4k.Text = (T 'og_4k'); $rb57.Text = (T 'og_57')
-    $cbDsq.Text = (T 'dsq'); $lblDsqInfo.Text = (T 'dsq_info')
+    $cbDsq.Text = (T 'dsq'); $lblDsqInfo.Text = (T 'dsq_info'); $cbHdmi.Text = (T 'hdmi')
     $grpEx.Text = (T 'ex_group'); $cbCard.Text = (T 'card'); $cbNr.Text = (T 'nr')
     $grpSteps.Text = (T 'steps_group'); $lblSteps.Text = (T 'steps_body')
     $btnApply.Text = (T 'apply'); $lblFoot.Text = (T 'foot')
