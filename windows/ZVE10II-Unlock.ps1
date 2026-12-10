@@ -76,6 +76,7 @@ $S = @{
   dsq='+ Menu De-Squeeze (solo si usas lente anamorfico)'
   dsq_info='En la camara se activa en: MENU > maleta (Config) > Visor/Monitor > "Visualiz. desque."' + $nl + 'Sirve para ver bien la imagen con lentes anamorficos. Des-estira 2:1, 2.25:1, 2.39:1, 2.55:1 y vertical 1.33x/1.5x/1.6x/1.7x (video y fotos).'
   hdmi='+ Monitor HDMI 3:2 (saca el open gate completo por HDMI)'
+  hdmi_info='Conecta el monitor HDMI DESPUES de aplicar el parche (no antes), para que el monitor reconozca el 3:2 y la camara no crashee.'
   ex_group='Extras opcionales (puedes marcar varios)'
   card='Card-speed 400  -  quita el corte de ~12 s al grabar en 5.7K'
   nr='NR Off  -  sin reduccion de ruido (grano/ruido crudo, mas detalle)'
@@ -285,6 +286,7 @@ Zadig ya esta abierto (como administrador).
   dsq='+ De-Squeeze menu (only if you use an anamorphic lens)'
   dsq_info='On the camera it lives in: MENU > suitcase (Setup) > Finder/Monitor > "De-Squeeze Disp."' + $nl + 'It helps you frame anamorphic footage. De-squeeze 2:1, 2.25:1, 2.39:1, 2.55:1 and vertical 1.33x/1.5x/1.6x/1.7x (video and stills).'
   hdmi='+ HDMI 3:2 monitor (full open gate over HDMI)'
+  hdmi_info='Connect the HDMI monitor AFTER applying the patch (not before), so the monitor recognizes the 3:2 and the camera does not crash.'
   ex_group='Optional extras (you can tick several)'
   card='Card-speed 400  -  removes the ~12 s cut when recording 5.7K'
   nr='NR Off  -  no noise reduction (raw grain/noise, more detail)'
@@ -586,7 +588,7 @@ $grpSt.Controls.Add($btnHelpSt)
 $grpOG = New-Object System.Windows.Forms.GroupBox
 $grpOG.ForeColor = $cText; $grpOG.Font = $fHead
 $grpOG.Location = New-Object System.Drawing.Point(20,188)
-$grpOG.Size = New-Object System.Drawing.Size(545,206)
+$grpOG.Size = New-Object System.Drawing.Size(545,240)
 $grpOG.BackColor = $cPanel
 $form.Controls.Add($grpOG)
 
@@ -617,14 +619,20 @@ $cbHdmi.Font = $fBody; $cbHdmi.ForeColor = $cMuted
 $cbHdmi.Location = New-Object System.Drawing.Point(36,106); $cbHdmi.AutoSize = $true; $cbHdmi.Enabled = $false
 $grpOG.Controls.Add($cbHdmi)
 
+$lblHdmiInfo = New-Object System.Windows.Forms.Label
+$lblHdmiInfo.Font = $fSmall; $lblHdmiInfo.ForeColor = $cMuted
+$lblHdmiInfo.AutoSize = $false; $lblHdmiInfo.Location = New-Object System.Drawing.Point(54,130)
+$lblHdmiInfo.Size = New-Object System.Drawing.Size(485,32)
+$grpOG.Controls.Add($lblHdmiInfo)
+
 $cbDsq = New-Object System.Windows.Forms.CheckBox
 $cbDsq.Font = $fBody; $cbDsq.ForeColor = $cMuted
-$cbDsq.Location = New-Object System.Drawing.Point(36,132); $cbDsq.AutoSize = $true; $cbDsq.Enabled = $false
+$cbDsq.Location = New-Object System.Drawing.Point(36,166); $cbDsq.AutoSize = $true; $cbDsq.Enabled = $false
 $grpOG.Controls.Add($cbDsq)
 
 $lblDsqInfo = New-Object System.Windows.Forms.Label
 $lblDsqInfo.Font = $fSmall; $lblDsqInfo.ForeColor = $cMuted
-$lblDsqInfo.AutoSize = $false; $lblDsqInfo.Location = New-Object System.Drawing.Point(54,158)
+$lblDsqInfo.AutoSize = $false; $lblDsqInfo.Location = New-Object System.Drawing.Point(54,192)
 $lblDsqInfo.Size = New-Object System.Drawing.Size(485,44)
 $grpOG.Controls.Add($lblDsqInfo)
 
@@ -815,7 +823,7 @@ function Sync-Dsq {
     else { $cbDsq.ForeColor = $cText; $lblDsqInfo.ForeColor = $cText }
     $onH = $og -and $script:KitHdmiOK
     $cbHdmi.Enabled = $onH
-    if (-not $onH) { $cbHdmi.Checked = $false; $cbHdmi.ForeColor = $cMuted } else { $cbHdmi.ForeColor = $cText }
+    if (-not $onH) { $cbHdmi.Checked = $false; $cbHdmi.ForeColor = $cMuted; $lblHdmiInfo.ForeColor = $cMuted } else { $cbHdmi.ForeColor = $cText; $lblHdmiInfo.ForeColor = $cText }
 }
 $rbNone.Add_CheckedChanged({ Sync-Dsq }); $rb4k.Add_CheckedChanged({ Sync-Dsq }); $rb57.Add_CheckedChanged({ Sync-Dsq })
 
@@ -932,19 +940,19 @@ function Do-Layout([bool]$drv) {
     $pnlDrv.Location    = New-Object System.Drawing.Point(20,78)
     $grpSt.Location     = New-Object System.Drawing.Point(20,(76+$off))
     $grpOG.Location     = New-Object System.Drawing.Point(20,(188+$off))
-    $grpEx.Location     = New-Object System.Drawing.Point(20,(402+$off))
-    $lblStatus.Location = New-Object System.Drawing.Point(22,(518+$off))
-    $lblDone.Location   = New-Object System.Drawing.Point(360,(518+$off))
-    $log.Location       = New-Object System.Drawing.Point(20,(540+$off))
+    $grpEx.Location     = New-Object System.Drawing.Point(20,(436+$off))
+    $lblStatus.Location = New-Object System.Drawing.Point(22,(552+$off))
+    $lblDone.Location   = New-Object System.Drawing.Point(360,(552+$off))
+    $log.Location       = New-Object System.Drawing.Point(20,(574+$off))
     $log.Size           = New-Object System.Drawing.Size(545,118)
-    $pb.Location        = New-Object System.Drawing.Point(20,(666+$off))
+    $pb.Location        = New-Object System.Drawing.Point(20,(700+$off))
     $pb.Size            = New-Object System.Drawing.Size(545,16)
-    $btnApply.Location  = New-Object System.Drawing.Point(20,(690+$off))
+    $btnApply.Location  = New-Object System.Drawing.Point(20,(724+$off))
     $btnApply.Size      = New-Object System.Drawing.Size(545,48)
-    $lblFoot.Location   = New-Object System.Drawing.Point(22,(744+$off))
+    $lblFoot.Location   = New-Object System.Drawing.Point(22,(778+$off))
     $grpSteps.Location  = New-Object System.Drawing.Point(585,76)
-    $grpSteps.Size      = New-Object System.Drawing.Size(300,(692+$off))
-    $form.ClientSize    = New-Object System.Drawing.Size(900,(772+$off))
+    $grpSteps.Size      = New-Object System.Drawing.Size(300,(726+$off))
+    $form.ClientSize    = New-Object System.Drawing.Size(900,(806+$off))
 }
 function Show-Msg([string]$title, [string]$body, [string]$goText, [string]$noText) {
     # A simple themed dialog. If $noText is '', only a single button is shown.
@@ -1038,7 +1046,7 @@ function Set-Language([string]$lang) {
     $lblDrv.Text = (T 'drv_banner'); $btnDrv.Text = (T 'drv_btn')
     $grpSt.Text = (T 'st_group'); $btnRefresh.Text = (T 'refresh')
     $grpOG.Text = (T 'og_group'); $rbNone.Text = (T 'og_none'); $rb4k.Text = (T 'og_4k'); $rb57.Text = (T 'og_57')
-    $cbDsq.Text = (T 'dsq'); $lblDsqInfo.Text = (T 'dsq_info'); $cbHdmi.Text = (T 'hdmi')
+    $cbDsq.Text = (T 'dsq'); $lblDsqInfo.Text = (T 'dsq_info'); $cbHdmi.Text = (T 'hdmi'); $lblHdmiInfo.Text = (T 'hdmi_info')
     $grpEx.Text = (T 'ex_group'); $cbCard.Text = (T 'card'); $cbNr.Text = (T 'nr')
     $grpSteps.Text = (T 'steps_group'); $lblSteps.Text = (T 'steps_body')
     $btnApply.Text = (T 'apply'); $lblFoot.Text = (T 'foot')
